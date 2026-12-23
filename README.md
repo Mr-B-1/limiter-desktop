@@ -17,14 +17,14 @@ The app is not code-signed, so Windows SmartScreen shows "Windows protected your
 
 ## What it shows
 
-Each source is a ring tile in a four-column grid that scales as you resize the window. Select any tile for exact figures, reset times, and details.
+Each source is a ring tile in a four-column grid that scales as you resize the window, with the time left until the weekly reset shown underneath. Select any tile for exact figures, reset times, and details.
 
 | Tile | Source |
 |---|---|
-| Codex | Weekly account quota reported by your signed-in Codex CLI, with an even-pace tick on the ring |
-| Claude Code | Claude Code's own figures through the optional mod in this repository's `mods/limiter-usage` folder (not in the zip), or an estimate from local Claude Code logs |
+| Codex | Weekly account quota reported by your signed-in Codex app or CLI (discovered automatically across the Windows Codex app, PATH, npm, VS Code, Cursor, Windsurf, and Antigravity), with an even-pace tick on the ring |
+| Claude Code | Claude Code's own figures through the optional mod in this repository's `mods/limiter-usage` folder (not in the zip), or a calibrated estimate from local Claude Code logs |
 | Grok | Your SuperGrok allowance through a signed-in grokcli folder (hidden until you set one) |
-| Antigravity | One tile per model group (weekly outer ring and 5-hour inner ring), read from Antigravity's local language server while it is running (hidden when not installed) |
+| Antigravity | One tile per model group (weekly outer ring and 5-hour inner ring), read from Antigravity's local language server while it is open (hidden when not installed; last reading shown as stale when closed) |
 | Disk | Free space on this PC's system drive, plus an optional second disk read over SSH |
 | Projects | Inside the Claude Code and Codex details: the top five projects of the current window, by share of price-weighted use |
 

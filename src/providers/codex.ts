@@ -66,9 +66,18 @@ export class CodexProvider extends EventEmitter {
     this.pending = this.perform();
     return this.pending.finally(() => { this.pending = null; });
   }
-  private async perform(): Promise<QuotaSnapshot> {
+  private async dropConnection(target?: SourceConnection): Promise<void> {
+    const current = target ?? this.connection;
+    if (!current) return;
+    if (this.connection === current) this.connection = null;
+    await current.client.close();
+  }
+  private async perform(allowReconnect = true): Promise<QuotaSnapshot> {
+    let connection: SourceConnection | undefined;
+    const reused = Boolean(this.connection?.client.alive);
     try {
-      const { client } = await this.connect();
+      connection = await this.connect();
+      const { client } = connection;
       const initialGeneration = this.generation;
       const before = this.account(await client.request('account/read', { refreshToken: false }));
       if (this.stopped || initialGeneration !== this.generation) throw new SourceError('changed');
@@ -84,7 +93,15 @@ export class CodexProvider extends EventEmitter {
       }
       return parseQuota(limits, generation, after.plan, after.identity !== null);
     } catch (error) {
-      if (error instanceof SourceError && ['signed-out', 'compatibility', 'unavailable'].includes(error.kind)) this.invalidate();
+      if (error instanceof SourceError && error.kind === 'signed-out') {
+        // A long-lived codex app-server caches its access token in memory; respawn once to pick up any refreshed auth file.
+        await this.dropConnection(connection);
+        if (this.stopped) throw new SourceError('stopped');
+        if (allowReconnect && reused) return this.perform(false);
+        this.invalidate();
+        throw error;
+      }
+      if (error instanceof SourceError && ['compatibility', 'unavailable'].includes(error.kind)) this.invalidate();
       throw error;
     }
   }

@@ -22,7 +22,7 @@ export const ANTIGRAVITY_DAEMON = path.join(os.homedir(), '.gemini', 'antigravit
 const METHOD = '/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary';
 
 function bucket(value: Record<string, unknown>): AntigravityBucket {
-  // Keep an omitted remainingFraction as null (unknown) rather than substituting 0 (guardrails rule 6).
+  // Keep an omitted remainingFraction as null (unknown) rather than substituting 0.
   const fraction = value.remainingFraction;
   let remainingPercent: number | null = null;
   if (fraction !== undefined && fraction !== null) {

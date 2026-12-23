@@ -5,7 +5,14 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
   if (request.method === 'initialized') {
     if (mode === 'sparse') console.log(JSON.stringify({ method: 'account/rateLimits/updated', params: { rateLimits: { primary: null } } }));
     if (mode === 'unknown') console.log(JSON.stringify({ method: 'unsafe/action', params: { value: 'ignored' } }));
-    if (mode === 'ignored') console.log(JSON.stringify({ method: 'remoteControl/status/changed', params: {} }));
+    if (mode === 'ignored') {
+      console.log(JSON.stringify({ method: 'remoteControl/status/changed', params: {} }));
+      console.log(JSON.stringify({ method: 'skills/changed', params: {} }));
+    }
+    if (mode === 'schema-ignored') {
+      console.log(JSON.stringify({ method: 'app/list/updated', params: {} }));
+      console.log(JSON.stringify({ method: 'project/changed', params: {} }));
+    }
     return;
   }
   if (request.method !== 'initialize') {

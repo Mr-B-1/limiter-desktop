@@ -2,7 +2,7 @@ import { WEEK_MS, weeklyWindow, type ProjectTotal } from '../providers/claude-lo
 import { TOP_ROWS, type ProjectCoverage, type ProjectsView } from '../shared/projects.js';
 import type { QuotaSnapshot } from '../shared/usage.js';
 
-// Windows are milliseconds, [start, end); end is null for a rolling week with no known reset (plan decision D5).
+// Windows are milliseconds, [start, end); end is null for a rolling week with no known reset.
 export interface UsageWindow { start: number; end: number | null; }
 
 // Claude's weekly window follows the row's reset (epoch seconds from the exact feed or the calibration), rolled forward once it passes.
@@ -19,7 +19,7 @@ export function codexWindow(now: number, snapshot: QuotaSnapshot | null): UsageW
   if (end <= now) end += length;
   return { start: end - length, end };
 }
-// Top rows by weighted share of the window's total; the two outside rows rank like any project (plan decision D7).
+// Top rows by weighted share of the window's total; the two outside rows rank like any project.
 export function rank(totals: readonly ProjectTotal[], window: UsageWindow, coverage: ProjectCoverage | null): ProjectsView {
   let totalUnits = 0;
   let totalTokens = 0;

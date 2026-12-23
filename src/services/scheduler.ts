@@ -107,7 +107,7 @@ export class Coordinator {
   visibility(hidden: boolean): void {
     const restored = this.hidden && !hidden;
     this.hidden = hidden;
-    if (!this.active) this.schedule(Math.max(this.cooldownMs, Math.max(0, this.interval - (this.ageMs || 0))));
+    if (!this.active) this.schedule(this.ageMs === null ? this.cooldownMs : Math.max(this.cooldownMs, Math.max(0, this.interval - this.ageMs)));
     if (restored && (this.ageMs === null || this.ageMs >= 300000)) void this.trigger('resume');
     this.update();
   }

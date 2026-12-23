@@ -9,8 +9,8 @@ export function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 const allowedRequests = new Set(['initialize', 'account/read', 'account/rateLimits/read']);
-const hints = new Set(['account/updated', 'account/rateLimits/updated']);
-const ignored = new Set(['mcpServer/startupStatus/updated', 'mcpServer/oauthLogin/completed', 'remoteControl/status/changed']);
+const hints = new Set(['account/updated', 'account/rateLimits/updated', 'account/login/completed']);
+const defaultIgnored = ['mcpServer/startupStatus/updated', 'mcpServer/oauthLogin/completed', 'remoteControl/status/changed', 'skills/changed'];
 export function classifyRpcError(error: unknown): SourceError {
   if (!record(error)) return new SourceError('compatibility');
   const message = typeof error.message === 'string' ? error.message.toLowerCase() : '';
@@ -28,13 +28,15 @@ export class RpcClient extends EventEmitter {
   private ended = false;
   private closing: Promise<void> | null = null;
   private abortSignal?: AbortSignal;
+  private ignored: Set<string>;
   private onAbort = () => this.fail(new SourceError('stopped'));
   readonly counts = { requests: 0, quotaReads: 0, hints: 0, ignored: 0, unknown: 0 };
   readonly exit: Promise<void>;
   readonly maxFrame = 1024 * 1024;
 
-  constructor(executable: string, args: string[] = ['app-server', '--stdio'], private timeoutMs = 15000, signal?: AbortSignal) {
+  constructor(executable: string, args: string[] = ['app-server', '--stdio'], private timeoutMs = 15000, signal?: AbortSignal, allowedNotifications: Iterable<string> = []) {
     super();
+    this.ignored = new Set([...defaultIgnored, ...allowedNotifications]);
     if (signal?.aborted) throw new SourceError('stopped');
     this.abortSignal = signal;
     this.child = spawn(executable, args, { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -87,7 +89,7 @@ export class RpcClient extends EventEmitter {
         if (hints.has(message.method)) {
           this.counts.hints++;
           this.emit('hint', message.method);
-        } else if (ignored.has(message.method)) this.counts.ignored++;
+        } else if (this.ignored.has(message.method)) this.counts.ignored++;
         else { this.counts.unknown++; this.emit('unknown-method', message.method); this.fail(new SourceError('compatibility', 'Unexpected server notification')); return; }
       } else if (typeof message.id === 'number' && this.pending.has(message.id)) {
         const pending = this.pending.get(message.id)!;

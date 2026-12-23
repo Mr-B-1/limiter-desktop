@@ -9,10 +9,10 @@ import type { ProjectTotal } from './claude-local.js';
 import { projectInputFile, type ProjectInputFile } from '../services/project-input.js';
 
 // Codex rollouts (~/.codex/sessions/**) carry one session each: a session_meta record with the working folder, then
-// token_count events whose total_token_usage counters are cumulative for the session (survey receipt
-// Support/2026-10-21-codex-rollout-survey.json: 98.6% monotonic, 15 sessions reset mid-way). Only labels, times and counts leave this file.
+// token_count events whose total_token_usage counters are cumulative for the session (nearly always monotonic, with rare
+// mid-session resets handled). Only labels, times and counts leave this file.
 
-// GPT-5 list-price ratios per million tokens, one table for every Codex model (plan decision D9); the share is what matters.
+// GPT-5 list-price ratios per million tokens, one table across Codex models; the share is what matters.
 export const CODEX_WEIGHTS = { uncachedInput: 1.25, cachedInput: 0.125, output: 10 } as const;
 export const LOOKBACK_MS = 8 * 86400000;
 const CHUNK_BYTES = 4 * 1024 * 1024;

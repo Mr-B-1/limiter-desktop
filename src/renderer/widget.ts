@@ -131,6 +131,8 @@ function innerMeter(fill: string, left: number | null): void {
   arc.setAttribute('data-tone', left !== null && left <= 5 ? 'bad' : left !== null && left <= 20 ? 'warn' : 'good');
 }
 const bucketPassed = (bucket: { resetsAt: number | null } | null) => !!bucket && bucket.resetsAt !== null && bucket.resetsAt * 1000 <= Date.now();
+// The line under a ring shows the time left in the weekly window, as the Codex and Grok tiles do.
+const timeLeft = (resetsAt: number) => resetsAt * 1000 <= Date.now() ? 'Awaiting reset' : countdown(resetsAt).replace('Resets in ', '');
 function renderAntigravity(state: DisplayState['antigravity']): void {
   const snap = state.snapshot;
   const pools = snap?.pools || [];
@@ -156,6 +158,7 @@ function renderAntigravity(state: DisplayState['antigravity']): void {
     const meta = !pool ? (state.status === 'ready' ? 'No quota' : antigravityLabels[state.status]) :
       passed && state.status === 'closed' ? 'Open Antigravity' :
       state.stale && snap && !passed ? 'Stale · ' + ageLabel(Date.now() - snap.observedAt).replace('Read ', '') :
+      weekly?.resetsAt != null ? timeLeft(weekly.resetsAt) :
       '5h ' + ringPercent(fiveLeft);
     element(id + '-meta').textContent = meta;
     const label = 'Antigravity ' + (pool?.name || 'plan') + ': ' + (!pool ? meta :
@@ -194,6 +197,7 @@ function render(state: DisplayState): void {
   meter('claude-meter', 'claude-fill', weekly, claudePace, 'claude-pace');
   const claudeStatus = weekly !== null ? 'Remaining · ' + (claude.mode === 'exact' ? 'exact' : 'est.') : claudeLabels[claude.mode];
   element('claude-meta').textContent = weekly === null ? claudeLabels[claude.mode]
+    : claude.weekly.resetsAt !== null ? timeLeft(claude.weekly.resetsAt)
     : claude.mode === 'estimate' ? 'estimate'
     : claude.fiveHour.percent !== null ? '5h ' + ringPercent(remaining(claude.fiveHour.percent)) : 'week';
   const claudeLeader = state.projects.claude.rows[0];

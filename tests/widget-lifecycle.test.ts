@@ -218,6 +218,7 @@ ${constant(file, 'antigravityLabels')}
 ${constant(file, 'ringPercent')}
 ${constant(file, 'percent')}
 ${constant(file, 'bucketPassed')}
+${constant(file, 'timeLeft')}
 ${renderer('meter')}
 ${renderer('innerMeter')}
 ${renderer('antigravityCard')}
@@ -234,7 +235,9 @@ globalThis.testApi=renderAntigravity;`,
   assert.equal(byId.has('ag-0-card'), false);
   render(state('ready', { observedAt: Date.now(), pools }));
   assert.deepEqual(['ag-0', 'ag-1'].map(id => [element(id + '-pool').textContent, element(id + '-percent').textContent, element(id + '-meta').textContent, element(id + '-card').hidden]),
-    [['Gemini', '86%', '5h 66%', false], ['Claude, GPT', '100%', '5h 83%', false]]);
+    [['Gemini', '86%', countdown(week).replace('Resets in ', ''), false], ['Claude, GPT', '100%', countdown(week).replace('Resets in ', ''), false]]);
+  // The line under the ring is the weekly countdown, as on the Grok tile.
+  assert.match(element('ag-0-meta').textContent, /^[56]d \d+h$/);
   assert.equal(element('ag-0-meter').attributes.get('aria-valuenow'), '86.2');
   assert.equal(element('ag-0-fill').style.opacity, '1');
   assert.equal(element('ag-0-inner').style.opacity, '1');
@@ -255,10 +258,14 @@ globalThis.testApi=renderAntigravity;`,
   assert.deepEqual([element('ag-0-meta').textContent, element('ag-0-percent').textContent], ['Sign in to Antigravity', '··']);
   render(state('ready', { observedAt: Date.now(), pools: [{ name: 'Gemini', models: ['a'], weekly: { remainingPercent: null, resetsAt: week }, fiveHour: null }] }));
   assert.deepEqual([element('ag-0-percent').textContent, element('ag-0-meta').textContent, element('ag-0-meter').attributes.get('aria-valuenow'), element('ag-0-fill').style.opacity, element('ag-0-inner').style.opacity],
-    ['··', '5h ··', undefined, '0', '0']);
+    ['··', countdown(week).replace('Resets in ', ''), undefined, '0', '0']);
   assert.equal(element('ag-0-card').title.includes('weekly unknown, 5-hour unknown'), true);
   render(state('ready', { observedAt: Date.now(), pools: [{ name: 'Gemini', models: ['a'], weekly: { remainingPercent: 0, resetsAt: week }, fiveHour: { remainingPercent: 0, resetsAt: soon } }] }));
   assert.deepEqual([element('ag-0-percent').textContent, element('ag-0-meter').attributes.get('aria-valuenow'), element('ag-0-fill').style.opacity, element('ag-0-inner').attributes.get('data-tone')], ['0%', '0', '0', 'bad']);
+  render(state('ready', { observedAt: Date.now(), pools: [{ ...pools[0], weekly: { remainingPercent: 40, resetsAt: soon - 3 * 3600 } }] }));
+  assert.deepEqual([element('ag-0-percent').textContent, element('ag-0-meta').textContent], ['··', 'Awaiting reset']);
+  render(state('ready', { observedAt: Date.now(), pools: [{ ...pools[0], weekly: null }] }));
+  assert.equal(element('ag-0-meta').textContent, '5h 66%');
   render(state('absent', null));
   assert.equal(element('ag-0-card').hidden, true);
 });

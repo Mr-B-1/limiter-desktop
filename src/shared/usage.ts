@@ -38,7 +38,7 @@ export interface DisplayState {
   antigravity: import('../providers/antigravity.js').AntigravityState;
   storage: import('./storage.js').StorageState;
   forecast: Record<'codex' | 'claude-week' | 'claude-5h' | 'grok', import('../services/forecast.js').ForecastView | null>;
-  // Which projects used each provider's current window, from the local logs (plans/2026-10-20-token-counter-by-project-v1.md).
+  // Which projects used each provider's current window, from the local logs.
   projects: Record<'claude' | 'codex', import('./projects.js').ProjectsView>;
   // The zone the main process resolved for this PC, so the window formats times in the same zone (see displayTimeZone).
   timeZone?: string;

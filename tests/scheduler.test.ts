@@ -139,3 +139,18 @@ test('a terminal source fault wins a same-tick successful or changed read', asyn
     await coordinator.stop();
   }
 });
+
+test('visibility(false) before the first read preserves a 1-second changed retry instead of waiting 5 minutes', async () => {
+  const clock = new FakeClock(); let reads = 0;
+  const coordinator = new Coordinator(async () => {
+    if (++reads === 1) throw new SourceError('changed');
+    return sample();
+  }, () => undefined, clock, () => 0);
+  await coordinator.trigger('start');
+  assert.equal(coordinator.ageMs, null);
+  coordinator.visibility(false);
+  await clock.advance(1000);
+  assert.equal(reads, 2);
+  assert.equal(coordinator.status, 'ready');
+  await coordinator.stop();
+});

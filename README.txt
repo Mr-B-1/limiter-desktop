@@ -9,25 +9,25 @@ What you need
    - "x64" for standard Windows PCs (Intel or AMD, "x64-based processor" in Settings > System > About)
    - "arm64" for ARM Windows PCs (for example Snapdragon, "ARM-based processor")
    The x64 zip does not start on an ARM PC; it shows where to download the ARM64 zip instead.
-2. For the Codex tile: the Codex CLI installed and signed in (Limiter finds codex.exe; you can also pick it in Settings).
+2. For the Codex tile: the Codex app or CLI installed and signed in (Limiter finds codex.exe automatically across the Windows Codex app, PATH, npm, and VS Code/Cursor/Windsurf/Antigravity extensions; you can also pick it in Settings).
 3. For the Claude Code tile: Claude Code used on this PC. Its local logs are read; nothing is sent anywhere.
 4. Optional, for the Grok tile: a signed-in grokcli folder and Python on the PATH.
-5. Optional, for Antigravity tiles: Antigravity installed and running on this PC (hidden automatically otherwise).
-   Each model group shows weekly quota on the outer ring and 5-hour quota on the inner ring.
+5. Optional, for Antigravity tiles: Antigravity installed on this PC (hidden automatically when not installed; read live while Antigravity is open and shown as stale while closed).
+   Each model group shows weekly quota on the outer ring, 5-hour quota on the inner ring, and the weekly reset countdown underneath.
 6. Optional, for a second disk tile: an SSH host you already use, set up in your SSH config with a trusted host key.
 
 Install
 1. Unzip this folder anywhere you like, for example in your Documents folder. Keep every file together.
 2. Double-click Limiter.exe.
 3. Windows may say "Windows protected your PC" because the app is not signed. Select "More info", then "Run anyway".
-4. Limiter opens Settings the first time. Set your projects folder, and your grokcli folder if you use Grok.
+4. Limiter attaches to your Windows desktop behind open windows, and opens Settings the first time. Press Windows+D (or minimize open windows) to see it, then set your projects folder and your grokcli folder if you use Grok.
 5. To start Limiter when you sign in to Windows, tick "Start with Windows" in Settings.
 
 Use
 1. Select any ring tile to see details, such as exact percentages, reset times, and the top five projects of the week.
 2. Drag the title bar to move the widget, or drag any edge or corner to resize; the rings scale with the window.
 3. Select the dots button (top right) for Settings.
-4. Limiter lives behind your open windows. Press Windows+D to see it, or double-click its tray icon.
+4. Limiter lives on the desktop behind open windows. Press Windows+D to see it; if you hid it to the tray, double-click its tray icon to put it back on the desktop.
 5. Quit from the tray icon menu.
 
 Privacy

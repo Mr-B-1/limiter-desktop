@@ -62,12 +62,12 @@ test('a signed-out fixture remains null and is not invented as 0%', async () => 
     assert.equal(response.account, null);
   } finally { await client.close(); }
 });
-test('known MCP notifications are discarded with no response or action', async () => {
+test('known MCP and skills notifications are discarded with no response or action', async () => {
   const client = create('ignored');
   try {
     await client.initialize();
     await client.request('account/read', { refreshToken: false });
-    assert.equal(client.counts.ignored, 1);
+    assert.equal(client.counts.ignored, 2);
     assert.equal(client.counts.requests, 2);
   } finally { await client.close(); }
 });
@@ -82,4 +82,19 @@ test('abort during a pending native read promptly tears down the owned child', a
   await pending;
   await client.close();
   assert.ok(performance.now() - started < 2000);
+});
+test('schema-declared ServerNotification methods are ignored while undeclared methods still fail closed', async () => {
+  const allowed = new RpcClient(process.execPath, [fixture, 'schema-ignored'], 1000, undefined, ['app/list/updated', 'project/changed']);
+  try {
+    await allowed.initialize();
+    await allowed.request('account/read', { refreshToken: false });
+    assert.equal(allowed.counts.ignored, 2);
+    assert.equal(allowed.counts.unknown, 0);
+  } finally { await allowed.close(); }
+  const blocked = new RpcClient(process.execPath, [fixture, 'unknown'], 1000, undefined, ['app/list/updated']);
+  const fault = once(blocked, 'fault');
+  await blocked.initialize();
+  const [error] = await fault;
+  assert.equal(error.kind, 'compatibility');
+  await blocked.close();
 });
